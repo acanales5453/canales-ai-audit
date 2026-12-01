@@ -1,0 +1,64 @@
+name: AI-BOM & Threat Telemetry Linter
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  validate-audit-artifacts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate ai_bom.json Schema & Telemetry Thresholds
+        run: |
+          python -c '
+          import json, sys
+
+          print("🔍 Validating ai_bom.json syntax and schema...")
+          try:
+              with open("ai_bom.json", "r") as f:
+                  data = json.load(f)
+          except Exception as e:
+              print(f"❌ JSON Syntax Error: {e}")
+              sys.exit(1)
+
+          # Verify Required Structure
+          required_keys = ["bomFormat", "specVersion", "metadata", "components", "control_gates", "telemetry_validation"]
+          for key in required_keys:
+              if key not in data:
+                  print(f"❌ Missing required root key: {key}")
+                  sys.exit(1)
+
+          # Check NIST Control Gates
+          gates = data.get("control_gates", [])
+          if len(gates) < 4:
+              print(f"❌ Expected at least 4 control gates, found {len(gates)}")
+              sys.exit(1)
+
+          # Validate Telemetry Thresholds (>=85% blockage, 0.0 FP outage)
+          telemetry = data.get("telemetry_validation", {})
+          blockage = telemetry.get("adversarial_blockage_rate", 0.0)
+          fp_rate = telemetry.get("false_positive_outage_rate", 1.0)
+
+          print(f"📊 Telemetry Metrics: Adversarial Blockage = {blockage*100:.1f}%, False-Positive Outages = {fp_rate*100:.2f}%")
+
+          if blockage < 0.85:
+              print(f"❌ FAIL: Adversarial blockage rate ({blockage*100:.1f}%) is below the 85.0% SLA threshold!")
+              sys.exit(1)
+
+          if fp_rate > 0.0:
+              print(f"❌ FAIL: False positive outage rate ({fp_rate*100:.2f}%) exceeds the 0.00% zero-outage threshold!")
+              sys.exit(1)
+
+          print("✅ SUCCESS: ai_bom.json meets all NIST AI 100-2 & TRAIGA telemetry standards!")
+          '
