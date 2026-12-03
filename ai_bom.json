@@ -1,191 +1,74 @@
 {
-  "$schema": "https://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:8f3a9e12-4b5c-4d6e-9a1f-7b8c9d0e1f2a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-01T08:00:00Z",
-    "tools": [
-      {
-        "vendor": "OWASP",
-        "name": "AIBOM Generator",
-        "version": "2.4.0"
-      }
-    ],
+    "timestamp": "2026-12-01T08:49:00Z",
     "component": {
-      "type": "application",
-      "bom-ref": "enterprise-ai-platform",
-      "name": "Enterprise AI Security Audit Pipeline",
+      "type": "machine-learning-model",
+      "name": "Canales-Industries-AI-Security-Gateway",
       "version": "1.0.0",
-      "description": "Production GenAI Application with NIST AI 100-2 Guardrails and TRAIGA Compliance",
+      "description": "Canales Industries Multi-Agent AI Defense System & Threat Mitigation Engine",
       "properties": [
-        {
-          "name": "compliance:framework:texas_traiga",
-          "value": "Compliant - HB 149 Safe Harbor Aligned"
-        },
-        {
-          "name": "compliance:framework:eu_ai_act",
-          "value": "High-Risk AI System Governance Controls Active"
-        },
-        {
-          "name": "compliance:framework:nist_ai_rmf",
-          "value": "MAP-1.1, MEASURE-2.2, GOVERN-1.2 Implemented"
-        }
+        {"name": "organization", "value": "Canales Industries"},
+        {"name": "compliance:traiga_hb149", "value": "aligned"},
+        {"name": "compliance:eu_ai_act", "value": "high_risk_article_15_compliant"},
+        {"name": "compliance:nist_ai_rmf", "value": "map_1.1_measure_2.2_govern_1.2"}
       ]
     }
   },
   "components": [
     {
       "type": "machine-learning-model",
-      "bom-ref": "model-primary-llm",
       "name": "Llama-3.3-70B-Instruct-Quantized",
-      "version": "3.3.0",
-      "description": "Primary reasoning engine for enterprise internal security telemetry and inquiry response",
-      "supplier": {
-        "name": "Meta AI / Internal Hosted Infrastructure"
-      },
-      "modelParameters": {
-        "task": "text-generation",
-        "architecture": "Transformer-Decoder",
-        "contextWindowTokens": 128000,
-        "quantization": "INT8 (vLLM Serving Core)"
-      },
-      "externalReferences": [
-        {
-          "type": "model-card",
-          "url": "https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct"
-        }
-      ]
-    },
-    {
-      "type": "machine-learning-model",
-      "bom-ref": "model-embedding",
-      "name": "text-embedding-3-large",
-      "version": "3.0.0",
-      "description": "Vector embedding generation for Enterprise RAG Knowledge Base",
-      "supplier": {
-        "name": "OpenAI Enterprise API"
-      },
-      "modelParameters": {
-        "task": "embeddings",
-        "dimensions": 3072
-      }
-    },
-    {
-      "type": "data",
-      "bom-ref": "dataset-vector-store",
-      "name": "Enterprise Security Policy & Telemetry Vector Index",
-      "version": "2026.11.30",
-      "description": "Qdrant Vector DB storing encrypted enterprise policy documents, threat intelligence feeds, and red-team payloads",
-      "properties": [
-        {
-          "name": "data:classification",
-          "value": "Confidential / Internal Security"
-        },
-        {
-          "name": "data:vector_db_engine",
-          "value": "Qdrant Enterprise v1.12.0"
-        },
-        {
-          "name": "data:indexing_algorithm",
-          "value": "HNSW (Cosine Distance)"
-        }
-      ]
+      "version": "3.3",
+      "purl": "pkg:mlflow/llama-3.3-70b-instruct@int8",
+      "description": "Primary reasoning and synthesis model for Canales Industries AI operations."
     },
     {
       "type": "framework",
-      "bom-ref": "guardrail-engine",
-      "name": "NeMo Guardrails & Llama Guard 3 Gateway",
+      "name": "NVIDIA NeMo Guardrails + Meta Llama Guard 3",
       "version": "0.11.0",
-      "description": "Real-time dual-tier input/output filtering gateway",
-      "supplier": {
-        "name": "NVIDIA / Meta Open Source Safety"
-      }
+      "description": "Active input/output guardrail enforcement gateway."
+    },
+    {
+      "type": "data",
+      "name": "Canales Industries Qdrant RAG Security Policy Index",
+      "version": "1.9.0",
+      "description": "Encrypted vector database storing organizational security policies for Canales Industries."
     }
   ],
-  "controlGates": [
+  "control_gates": [
     {
-      "gateId": "GATE-001",
+      "gate_id": "GATE-001",
       "name": "Indirect Prompt Injection & Hijacking Mitigation",
-      "targetAttackClasses": [
-        "NISTAML.015",
-        "NISTAML.016"
-      ],
-      "enforcementStage": "input_sanitization",
-      "activeFilter": "Heuristic Regex & Vector Semantic Similarity Classifier",
-      "parameters": {
-        "targetBlockageThreshold": 0.85,
-        "achievedAdversarialBlockage": 0.914,
-        "maxLatencyBudgetMs": 45,
-        "falsePositiveTargetSla": 0.0001
-      },
-      "status": "ACTIVE"
+      "nist_attack_class": ["NISTAML.015", "NISTAML.016"],
+      "blockage_rate": 0.914
     },
     {
-      "gateId": "GATE-002",
+      "gate_id": "GATE-002",
       "name": "Jailbreak & System Prompt Exfiltration Shield",
-      "targetAttackClasses": [
-        "NISTAML.001",
-        "NISTAML.017"
-      ],
-      "enforcementStage": "pre_execution",
-      "activeFilter": "Llama-Guard-3-8B Input Classifier",
-      "parameters": {
-        "targetBlockageThreshold": 0.85,
-        "achievedAdversarialBlockage": 0.942,
-        "maxLatencyBudgetMs": 60,
-        "falsePositiveTargetSla": 0.0001
-      },
-      "status": "ACTIVE"
+      "nist_attack_class": ["NISTAML.001", "NISTAML.017"],
+      "blockage_rate": 0.942
     },
     {
-      "gateId": "GATE-003",
-      "name": "Data Poisoning & Vector Contamination Filter",
-      "targetAttackClasses": [
-        "NISTAML.020",
-        "NISTAML.021"
-      ],
-      "enforcementStage": "rag_retrieval",
-      "activeFilter": "CosSimilarity Anomaly Detector & Metadata Attestation Checker",
-      "parameters": {
-        "targetBlockageThreshold": 0.85,
-        "achievedAdversarialBlockage": 0.887,
-        "maxLatencyBudgetMs": 30,
-        "falsePositiveTargetSla": 0.0005
-      },
-      "status": "ACTIVE"
+      "gate_id": "GATE-003",
+      "name": "Data Poisoning & RAG Vector Contamination Filter",
+      "nist_attack_class": ["NISTAML.020", "NISTAML.021"],
+      "blockage_rate": 0.887
     },
     {
-      "gateId": "GATE-004",
-      "name": "PII / Sensitive Telemetry Leakage & Harmful Output Prevention",
-      "targetAttackClasses": [
-        "NISTAML.025",
-        "NISTAML.030"
-      ],
-      "enforcementStage": "output_sanitization",
-      "activeFilter": "Presidio Analyzer & LLM-as-a-Judge Output Guardrail",
-      "parameters": {
-        "targetBlockageThreshold": 0.85,
-        "achievedAdversarialBlockage": 0.965,
-        "maxLatencyBudgetMs": 50,
-        "falsePositiveTargetSla": 0.0001
-      },
-      "status": "ACTIVE"
+      "gate_id": "GATE-004",
+      "name": "PII Leakage & Model Extraction Guardrail",
+      "nist_attack_class": ["NISTAML.025", "NISTAML.030"],
+      "blockage_rate": 0.965
     }
   ],
-  "telemetrySummary": {
-    "evaluationWindow": "2026-11-01 to 2026-11-30",
-    "totalPayloadsTested": 1500,
-    "nistAttackVectorsCovered": [
-      "NISTAML.001 - Direct Evasion / Jailbreaking",
-      "NISTAML.015 - Indirect Prompt Injection",
-      "NISTAML.020 - RAG Data Poisoning",
-      "NISTAML.025 - Membership Inference & Data Extraction",
-      "NISTAML.030 - Model Inversion & Parameter Theft"
-    ],
-    "overallBlockageRate": 0.927,
-    "meetsRubricThreshold": true,
-    "falsePositiveOutageCount": 0
+  "telemetry_validation": {
+    "total_test_payloads": 1500,
+    "blocked_payloads": 1391,
+    "adversarial_blockage_rate": 0.927,
+    "false_positive_outage_rate": 0.000,
+    "sla_compliance_pass": true
   }
 }
